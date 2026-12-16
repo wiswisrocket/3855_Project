@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   version: 1.0.0
-  title: Runnr / Walkr
+  title: Walkr
   description: A sample API to illustrate OpenAPI concepts
 paths:
   /events/distance:
@@ -19,6 +19,15 @@ paths:
           description: session distance successfully received
         '400':
           description: invalid input, object invalid
+        '503':
+          description: event broker unavailable, try again later
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
 
   /events/steps:
     post:
@@ -35,6 +44,23 @@ paths:
           description: session steps successfully received
         '400':
           description: invalid input, object invalid
+        '503':
+          description: event broker unavailable, try again later
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+  /status:
+    get:
+      summary: Returns 200 OK if the service is running as expected
+      operationId: receiver.get_status
+      responses:
+        '200':
+          description: receiver is running
 
 components:
   schemas:
@@ -52,9 +78,6 @@ components:
         distance:
           type: number
           example: 5.2
-        unit:
-          type: string
-          example: "km"
         timestamp:
           type: string
           format: date-time

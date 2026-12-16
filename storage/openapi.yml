@@ -1,40 +1,136 @@
 openapi: 3.0.0
 info:
   version: 1.0.0
-  title: Runnr / Walkr
+  title: Walkr
   description: A sample API to illustrate OpenAPI concepts
 paths:
   /events/distance:
-    post:
-      summary: Reports a single walking/running session distance
-      operationId: storage.record_distance
-      description: Adds a session distance event
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SessionDistance'
+    get:
+      summary: Get all distance reports
+      operationId: storage.get_distance_reports
+      description: Returns a list of all distance reports received by the system after a certain timestamp (optional, returns all if not provided)
+      parameters:
+      - in: query
+        name: after
+        required: false
+        description: Return only reports after this timestamp
+        schema:
+          type: string
+          format: date-time
       responses:
-        '201':
-          description: session distance successfully received
+        '200':
+          description: A list of distance reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SessionDistance'
         '400':
-          description: invalid input, object invalid
+          description: invalid 'after' timestamp
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        '503':
+          description: database unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
 
   /events/steps:
-    post:
-      summary: Reports a single walking/running session step count
-      operationId: storage.record_steps
-      description: Adds a session steps event
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SessionSteps'
+    get:
+      summary: Get all steps reports
+      operationId: storage.get_steps_reports
+      description: Returns a list of all steps reports received by the system after a certain timestamp (optional, returns all if not provided)
+      parameters:
+      - in: query
+        name: after
+        required: false
+        description: Return only reports after this timestamp
+        schema:
+          type: string
+          format: date-time
       responses:
-        '201':
-          description: session steps successfully received
+        '200':
+          description: A list of steps reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SessionSteps'
         '400':
-          description: invalid input, object invalid
+          description: invalid 'after' timestamp
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        '503':
+          description: database unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+  /status:
+    get:
+      operationId: storage.get_status
+      summary: Storage health and record counts
+      responses:
+        '200':
+          description: storage is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  distance_count:
+                    type: integer
+                  steps_count:
+                    type: integer
+        '503':
+          description: database unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+  /reset:
+    post:
+      summary: Drops and recreates database tables
+      operationId: storage.reset_db
+      responses:
+        '200':
+          description: database reset
+        '503':
+          description: database unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
 
 components:
   schemas:
@@ -44,6 +140,7 @@ components:
         - device_id
         - distance
         - timestamp
+        
       properties:
         device_id:
           type: string
@@ -52,13 +149,13 @@ components:
         distance:
           type: number
           example: 5.2
-        unit:
-          type: string
-          example: "km"
         timestamp:
           type: string
           format: date-time
           example: "2016-08-29T09:12:33.001Z"
+        trace_id:
+          type: integer
+          example: 123456789
 
     SessionSteps:
       type: object
